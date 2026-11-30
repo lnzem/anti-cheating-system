@@ -38,6 +38,8 @@ yarn-error.log*
 # SQLite database
 *.db
 *.db-journal
+# But keep the seed database for Vercel deployment
+!prisma/dev.db
 
 # vercel
 .vercel
