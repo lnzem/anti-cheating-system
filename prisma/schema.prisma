@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("STUDENT") // ADMIN | STUDENT
+  createdAt DateTime @default(now())
+
+  examsCreated Exam[]        @relation("CreatedExams")
+  sessions     ExamSession[]
+}
+
+model Exam {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  duration    Int // Duration in minutes
+  questions   String // JSON-serialized Question[]
+  createdById String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy User          @relation("CreatedExams", fields: [createdById], references: [id], onDelete: Cascade)
+  sessions  ExamSession[]
+
+  @@index([createdById])
+}
+
+model ExamSession {
+  id          String    @id @default(cuid())
+  examId      String
+  studentId   String
+  startedAt   DateTime  @default(now())
+  submittedAt DateTime?
+  answers     String? // JSON-serialized Record<string, number>
+  score       Float?
+  status      String    @default("IN_PROGRESS") // IN_PROGRESS | SUBMITTED | FLAGGED
+
+  exam       Exam           @relation(fields: [examId], references: [id], onDelete: Cascade)
+  student    User           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  violations ViolationLog[]
+
+  @@index([examId])
+  @@index([studentId])
+}
+
+model ViolationLog {
+  id          String   @id @default(cuid())
+  sessionId   String
+  type        String // TAB_SWITCH | COPY_PASTE | RIGHT_CLICK | FULLSCREEN_EXIT | FACE_NOT_DETECTED | MULTIPLE_FACES | DEVTOOLS_OPEN | WINDOW_BLUR | KEYBOARD_SHORTCUT | PRINT_SCREEN
+  description String
+  timestamp   DateTime @default(now())
+  metadata    String? // JSON-serialized metadata object
+
+  session ExamSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}
