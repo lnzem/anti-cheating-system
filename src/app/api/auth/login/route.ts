@@ -61,8 +61,14 @@ export async function POST(req: NextRequest) {
     return response;
   } catch (error) {
     console.error("Login error:", error);
+    const message =
+      process.env.NODE_ENV === "production"
+        ? "Internal server error"
+        : error instanceof Error
+          ? error.message
+          : String(error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: "Internal server error", debug: message },
       { status: 500 }
     );
   }
