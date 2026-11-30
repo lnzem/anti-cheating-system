@@ -55,7 +55,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: "Exam not found" }, { status: 404 });
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const data: Record<string, unknown> = {};
 
     if (typeof body?.title === "string" && body.title.trim()) {

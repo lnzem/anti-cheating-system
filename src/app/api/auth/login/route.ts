@@ -7,7 +7,7 @@ const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body?.password === "string" ? body.password : "";
 

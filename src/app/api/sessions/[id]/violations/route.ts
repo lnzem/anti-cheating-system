@@ -54,7 +54,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const type = typeof body?.type === "string" ? body.type.trim() : "";
     const description =
       typeof body?.description === "string" ? body.description.trim() : "";
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
 
     if (
       count >= AUTO_FLAG_THRESHOLD &&
-      session.status !== ExamSessionStatus.FLAGGED
+      session.status === ExamSessionStatus.IN_PROGRESS
     ) {
       await prisma.examSession.update({
         where: { id },

@@ -80,7 +80,38 @@ export function handleApiError(error: unknown): NextResponse<ApiErrorBody> {
   if (error instanceof ApiError) {
     return errorResponse(error.message, error.status, error.details);
   }
-  return serverErrorResponse("Internal server error", error);
+  if (error instanceof SyntaxError) {
+    return badRequestResponse("Invalid JSON payload in request body");
+  }
+  if (error && typeof error === "object" && "code" in error) {
+    const prismaError = error as { code: string; message?: string };
+    if (prismaError.code === "P2002") {
+      return conflictResponse("A record with this identifier already exists");
+    }
+    if (prismaError.code === "P2025") {
+      return notFoundResponse("Requested record not found");
+    }
+    if (prismaError.code === "P2003") {
+      return badRequestResponse("Operation failed due to related records constraint");
+    }
+  }
+  console.error("[Unhandled Server Error]", error);
+  const message =
+    error instanceof Error && error.message
+      ? error.message
+      : "Internal server error";
+  return serverErrorResponse(message, error);
+}
+
+export async function safeJsonBody<T = Record<string, unknown>>(
+  req: NextRequest
+): Promise<T> {
+  try {
+    const body = await req.json();
+    return (body && typeof body === "object" ? body : {}) as T;
+  } catch {
+    return {} as T;
+  }
 }
 
 export function extractTokenFromRequest(request?: NextRequest): string | null {

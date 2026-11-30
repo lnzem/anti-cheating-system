@@ -64,7 +64,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
   try {
     const user = await requireAuth(req);
     const { id } = await context.params;
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const { answers, status } = body ?? {};
 
     const session = await prisma.examSession.findUnique({

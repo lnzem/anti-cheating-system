@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* standard config */
+  serverExternalPackages: ["@prisma/client", "bcryptjs"],
+  experimental: {
+    cpus: 1,
+  },
 };
 
 export default nextConfig;

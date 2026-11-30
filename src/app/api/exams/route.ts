@@ -55,7 +55,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const user = await requireAdmin(req);
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
 
     const title = typeof body?.title === "string" ? body.title.trim() : "";
     const description =
